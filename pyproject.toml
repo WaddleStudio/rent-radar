@@ -1,0 +1,18 @@
+[project]
+name = "rent-radar"
+version = "0.1.0"
+description = "591 租屋推播 LINE Bot — 監控新物件，即時 LINE 通知"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31.0",
+    "schedule>=1.2.0",
+    "playwright>=1.40.0",
+    "mitmproxy>=10.0.0",
+    "supabase>=2.0.0",
+    "python-dotenv>=1.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=7.4.0",
+]
