@@ -12,24 +12,6 @@ from token_refresher import refresh_token
 from setup_db import init_local_db
 from db import get_active_filters
 
-def build_591_params(config: dict) -> dict:
-    """將 filter config 轉換為 591 API 參數"""
-    params = {}
-    if config.get("region"):
-        params["region"] = config["region"]
-    if config.get("section_ids"):
-        params["section"] = config["section_ids"]
-    if config.get("price_min") or config.get("price_max"):
-        lo = config.get("price_min", "")
-        hi = config.get("price_max", "")
-        params["rentprice"] = f"{lo}-{hi}"
-    if config.get("kinds"):
-        kind_map = {"整層": "1", "獨立套房": "2", "分租套房": "3", "雅房": "4"}
-        codes = [kind_map.get(k, "") for k in config["kinds"]]
-        params["kind"] = ",".join(c for c in codes if c)
-    if config.get("area_min"):
-        params["area"] = f"{config['area_min']}-"
-    return params
 
 def run_scan():
     print(f"\n[{datetime.now():%H:%M:%S}] 開始掃描...")
@@ -38,16 +20,15 @@ def run_scan():
     for f in filters:
         config = f["config"]
         try:
-            api_params = build_591_params(config)
-            raw_listings = fetch_all_pages(api_params)
+            raw_listings = fetch_all_pages(config)
             new_listings = upsert_listings(raw_listings)
 
             for item in new_listings:
                 if listing_matches_filter(item, config):
                     house_id = str(item["houseid"])
                     if not already_notified(house_id, f["id"]):
-                        push_listing(item, f["name"])
-                        record_notification(house_id, f["id"])
+                        if push_listing(item, f["name"]):
+                            record_notification(house_id, f["id"])
         except RuntimeError as e:
             if "Token expired" in str(e):
                 print("[Token Expired] Refreshing...")

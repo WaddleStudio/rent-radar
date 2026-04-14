@@ -26,7 +26,7 @@ def upsert_listings(listings: list) -> list:
                 "floor": item.get("floor"),
                 "kind": item.get("kind_name"),
                 "images": images,
-                "url": f"https://rent.591.com.tw/rent-detail-{house_id}.html",
+                "url": item.get("url") or f"https://rent.591.com.tw/{house_id}",
                 "first_seen": now,
                 "last_seen": now,
             })
