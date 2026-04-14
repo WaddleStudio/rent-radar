@@ -49,3 +49,51 @@ def test_rejects_area_too_small():
 
 def test_empty_config_matches_everything():
     assert listing_matches_filter(SAMPLE_LISTING, {}) is True
+
+
+# ── 新欄位測試 ──
+
+TOP_FLOOR_ITEM = {**SAMPLE_LISTING, "is_top_floor_addition": True, "floor": "頂/5"}
+
+def test_rejects_top_floor_addition_when_not_cover():
+    config = {"notice": "not_cover"}
+    assert listing_matches_filter(TOP_FLOOR_ITEM, config) is False
+
+def test_accepts_normal_floor_when_not_cover():
+    config = {"notice": "not_cover"}
+    assert listing_matches_filter(SAMPLE_LISTING, config) is True
+
+
+METRO_ITEM = {
+    **SAMPLE_LISTING,
+    "metro_desc": "距景安",
+    "metro_distance_m": 350,
+    "layout_rooms": 2,
+    "is_top_floor_addition": False,
+}
+
+def test_matches_metro_station_by_name():
+    config = {"metro_stations": ["南勢角", "景安", "永安市場"]}
+    assert listing_matches_filter(METRO_ITEM, config) is True
+
+def test_rejects_wrong_metro_station():
+    config = {"metro_stations": ["南勢角", "景安", "永安市場"]}
+    item = {**METRO_ITEM, "metro_desc": "距市政府"}
+    assert listing_matches_filter(item, config) is False
+
+def test_rejects_metro_too_far():
+    config = {"metro_max_distance": 300}
+    assert listing_matches_filter(METRO_ITEM, config) is False
+
+def test_accepts_metro_within_distance():
+    config = {"metro_max_distance": 400}
+    assert listing_matches_filter(METRO_ITEM, config) is True
+
+def test_rejects_wrong_layout():
+    config = {"layout": 2}
+    item = {**METRO_ITEM, "layout_rooms": 1}
+    assert listing_matches_filter(item, config) is False
+
+def test_accepts_matching_layout():
+    config = {"layout": 2}
+    assert listing_matches_filter(METRO_ITEM, config) is True
