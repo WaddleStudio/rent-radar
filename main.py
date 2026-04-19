@@ -4,6 +4,7 @@ import schedule
 import time
 import asyncio
 from datetime import datetime
+import requests.exceptions
 from fetcher import fetch_all_pages
 from differ import upsert_listings
 from matcher import listing_matches_filter
@@ -29,12 +30,16 @@ def run_scan():
                     if not already_notified(house_id, f["id"]):
                         if push_listing(item, f["name"]):
                             record_notification(house_id, f["id"])
+        except requests.exceptions.ConnectionError as e:
+            print(f"[Network Error] 網路暫時中斷，下一輪自動重試：{e.__class__.__name__}")
         except RuntimeError as e:
             if "Token expired" in str(e):
                 print("[Token Expired] Refreshing...")
                 asyncio.run(refresh_token())
             else:
                 print(f"[Error] {e}")
+        except Exception as e:
+            print(f"[Unexpected Error] {e.__class__.__name__}: {e}")
 
     print(f"[{datetime.now():%H:%M:%S}] 掃描完成")
 
