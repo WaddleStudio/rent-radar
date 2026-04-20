@@ -78,6 +78,13 @@ def normalize_listing(raw: dict) -> dict:
     if metro_distance_str:
         digits = "".join(c for c in metro_distance_str if c.isdigit())
         metro_distance_m = int(digits) if digits else 0
+    # 捷運站 ID（591 surrounding 可能以 "id"、"station_id"、"subwayid" 存放）
+    metro_station_id = (
+        surrounding.get("id")
+        or surrounding.get("station_id")
+        or surrounding.get("subwayid")
+        or 0
+    )
 
     # layout（房數）
     layout_str = raw.get("layoutStr", "") or ""  # e.g. "2房2廳"
@@ -103,6 +110,7 @@ def normalize_listing(raw: dict) -> dict:
         "is_top_floor_addition": is_top_floor_addition,
         "metro_desc": metro_desc,
         "metro_distance_m": metro_distance_m,
+        "metro_station_id": metro_station_id,
         "layout_rooms": layout_rooms,
         "tags": tags,
         "_raw": raw,
