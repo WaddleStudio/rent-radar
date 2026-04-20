@@ -52,12 +52,6 @@ def listing_matches_filter(item: dict, config: dict) -> bool:
         if layout_rooms and layout_rooms != config["layout"]:
             return False
 
-    # 捷運站 ID 過濾（config.stations 為 ID list，對應 API 的 station= 參數）
-    if config.get("stations"):
-        station_id = item.get("metro_station_id")
-        if station_id and station_id not in config["stations"]:
-            return False
-
     # 捷運站名過濾：metro_stations 為站名清單，surrounding.desc 含任一即通過
     if config.get("metro_stations"):
         metro_desc = item.get("metro_desc", "")

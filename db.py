@@ -54,10 +54,27 @@ def get_known_ids(ids: list[str]) -> set[str]:
     result = sb.table("listings").select("id").in_("id", ids).execute()
     return {row["id"] for row in result.data}
 
-def insert_listing(listing: dict):
-    """新增一筆 listing 到 Supabase"""
+def insert_listing(item: dict):
+    """符合條件的物件存入 listings，已存在則略過"""
+    from datetime import datetime
+    now = datetime.now().isoformat()
+    images = [p["filename"] for p in item.get("photo_list", [])]
     sb = get_supabase()
-    sb.table("listings").insert(listing).execute()
+    sb.table("listings").upsert({
+        "id": str(item["houseid"]),
+        "title": item.get("title"),
+        "price": int(item.get("price", 0)),
+        "district": item.get("regionname"),
+        "section_name": item.get("section_name"),
+        "address": item.get("address"),
+        "area": float(item.get("area", 0)),
+        "floor": item.get("floor"),
+        "kind": item.get("kind_name"),
+        "images": images,
+        "url": item.get("url") or f"https://rent.591.com.tw/{item['houseid']}",
+        "first_seen": now,
+        "last_seen": now,
+    }, on_conflict="id", ignore_duplicates=True).execute()
 
 def update_last_seen(listing_id: str):
     """更新 listing 的 last_seen"""
@@ -81,13 +98,12 @@ def insert_filter(name: str, config: dict):
 
 # ── Notify Log（Supabase）──
 
-def is_notified(listing_id: str, filter_id: int) -> bool:
-    """檢查是否已推播過"""
+def is_notified(listing_id: str) -> bool:
+    """檢查是否已推播過（跨 filter 全域查詢）"""
     sb = get_supabase()
     result = (sb.table("notify_log")
               .select("id")
               .eq("listing_id", listing_id)
-              .eq("filter_id", filter_id)
               .execute())
     return len(result.data) > 0
 

@@ -15,8 +15,8 @@ LINE_PUSH_ENDPOINT = "https://api.line.me/v2/bot/message/push"
 DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "")
 
 
-def already_notified(listing_id: str, filter_id: int) -> bool:
-    return db.is_notified(listing_id, filter_id)
+def already_notified(listing_id: str) -> bool:
+    return db.is_notified(listing_id)
 
 
 def record_notification(listing_id: str, filter_id: int, status: str = "sent"):

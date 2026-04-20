@@ -68,23 +68,9 @@ METRO_ITEM = {
     **SAMPLE_LISTING,
     "metro_desc": "距景安",
     "metro_distance_m": 350,
-    "metro_station_id": 4257,
     "layout_rooms": 2,
     "is_top_floor_addition": False,
 }
-
-def test_rejects_wrong_station_id():
-    config = {"stations": [4259, 4260, 4261]}
-    assert listing_matches_filter(METRO_ITEM, config) is False
-
-def test_accepts_matching_station_id():
-    config = {"stations": [4257, 4259, 4260]}
-    assert listing_matches_filter(METRO_ITEM, config) is True
-
-def test_passes_station_filter_when_id_unknown():
-    item = {**METRO_ITEM, "metro_station_id": 0}
-    config = {"stations": [4259, 4260]}
-    assert listing_matches_filter(item, config) is True  # 無 ID 時不誤殺
 
 def test_matches_metro_station_by_name():
     config = {"metro_stations": ["南勢角", "景安", "永安市場"]}
