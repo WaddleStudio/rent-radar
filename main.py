@@ -6,12 +6,11 @@ import asyncio
 from datetime import datetime
 import requests.exceptions
 from fetcher import fetch_all_pages
-from differ import upsert_listings
 from matcher import listing_matches_filter
 from notifier import push_listing, already_notified, record_notification
 from token_refresher import refresh_token
 from setup_db import init_local_db
-from db import get_active_filters
+from db import get_active_filters, insert_listing
 
 
 def run_scan():
@@ -22,13 +21,13 @@ def run_scan():
         config = f["config"]
         try:
             raw_listings = fetch_all_pages(config)
-            new_listings = upsert_listings(raw_listings)
 
-            for item in new_listings:
+            for item in raw_listings:
                 if listing_matches_filter(item, config):
                     house_id = str(item["houseid"])
-                    if not already_notified(house_id, f["id"]):
+                    if not already_notified(house_id):
                         if push_listing(item, f["name"]):
+                            insert_listing(item)
                             record_notification(house_id, f["id"])
         except requests.exceptions.ConnectionError as e:
             print(f"[Network Error] 網路暫時中斷，下一輪自動重試：{e.__class__.__name__}")

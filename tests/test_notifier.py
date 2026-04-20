@@ -107,11 +107,11 @@ def test_push_listing_returns_false_when_no_channels_configured():
 def test_already_notified_returns_true(mock_db):
     from notifier import already_notified
     mock_db.is_notified.return_value = True
-    assert already_notified("123", 1) is True
+    assert already_notified("123") is True
 
 
 @patch("notifier.db")
 def test_already_notified_returns_false(mock_db):
     from notifier import already_notified
     mock_db.is_notified.return_value = False
-    assert already_notified("123", 1) is False
+    assert already_notified("123") is False

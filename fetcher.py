@@ -78,7 +78,6 @@ def normalize_listing(raw: dict) -> dict:
     if metro_distance_str:
         digits = "".join(c for c in metro_distance_str if c.isdigit())
         metro_distance_m = int(digits) if digits else 0
-
     # layout（房數）
     layout_str = raw.get("layoutStr", "") or ""  # e.g. "2房2廳"
     layout_rooms = 0
